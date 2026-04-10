@@ -1,0 +1,15 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Run Test2",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${fileDirname}/Test2b.exe",
+            "args": [],
+            "cwd": "${fileDirname}",
+            "externalConsole": true,
+            "MIMode": "gdb"
+        }
+    ]
+}
