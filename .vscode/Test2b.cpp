@@ -4,6 +4,8 @@
 #include <string>
 #include <functional>
 
+//  DATA  //
+
 struct AttackType
 {
     int Damage;
@@ -11,48 +13,53 @@ struct AttackType
 
 struct ItemType
 {
-    int Heal;
+    std::unordered_map<std::string, int> Stats;
 };
 
 class PlayerInfo
 {
-    public: // Public info.
+public:
+    std::string Name;
+    int Level;
 
-    std::string Name; // Name of player.
-    int Level; // Level of player.
-    std::unordered_map<std::string, ItemType> Inventory; // The items in the player's inventory.
-    std::unordered_map<std::string, AttackType> Attacks; // Attacks the player will be able to use.
-
-    private: // Private info.
-
-};
-
-class BattleInfo 
-{
-    public:
-    std::string EnemyChosen;
-    std::vector<int> EnemiesOnBattle;
-
-    private:
-    int BattleTime;
-
+    std::unordered_map<std::string, ItemType> Inventory;
+    std::unordered_map<std::string, AttackType> Attacks;
 };
 
 PlayerInfo Player;
 
-std::unordered_map<std::string, std::vector<std::string>> ChoiceStates =
+//  STATES  //
+
+const std::unordered_map<std::string, std::vector<std::string>> ChoiceStates =
 {
     {"Menu", {"Start", "Exit"}},
     {"Battle", {"Attack", "Interact", "Items", "Flee"}},
     {"Direction", {"North", "South", "East", "West"}}
 };
 
-std::unordered_map<std::string, std::string> OtherStates =
+const std::unordered_map<std::string, std::string> OtherStates =
 {
     {"FleeSuccess", "You fled from the battle."},
     {"FleeFail", "You tried to flee but it failed."},
     {"FleeBossFail", "You cannot flee from a boss battle."}
 };
+
+//  HELPERS  //
+
+std::string replaceAll(std::string Str, const std::string& From, const std::string& To)
+{
+    size_t Pos = 0;
+
+    while ((Pos = Str.find(From, Pos)) != std::string::npos)
+    {
+        Str.replace(Pos, From.length(), To);
+        Pos += To.length();
+    }
+
+    return Str;
+}
+
+//  ACTIONS  //
 
 void Attack()
 {
@@ -66,12 +73,29 @@ void Interact()
 
 void Items()
 {
-    std::cout << "Opened inventory.\n";
-    std::cout << "Items:\n";
-
-    for (const auto& [Name, ItemData] : Player.Inventory)
+    std::unordered_map<std::string, std::string> ItemStates =
     {
-        std::cout << "- " << Name << " (heals " << ItemData.Heal << " HP)\n";
+        {"Heal", "This item will heal [Replace this] of your hp!"},
+        {"Mana", "This item will increase your current mana by [Replace this]!"},
+        {"DamageBoost", "This item gives a damage boost of [Replace this]%!"}
+    };
+
+    std::cout << "Opened inventory.\nItems:\n";
+
+    for (const auto& [itemName, itemData] : Player.Inventory)
+    {
+        for (const auto& [statName, value] : itemData.Stats)
+        {
+            auto it = ItemStates.find(statName);
+            if (it == ItemStates.end())
+                continue;
+
+            std::cout << replaceAll(
+                it->second,
+                "[Replace this]",
+                std::to_string(value)
+            ) << "\n";
+        }
     }
 }
 
@@ -79,6 +103,8 @@ void Flee()
 {
     std::cout << "Tried to flee.\n";
 }
+
+//  STATE TABLE  //
 
 std::unordered_map<
     std::string,
@@ -95,6 +121,8 @@ std::unordered_map<
         }
     }
 };
+
+//  UI SYSTEM  //
 
 void ChangeChoiceState(const std::string& StateChosen)
 {
@@ -138,13 +166,19 @@ void RunChoice(const std::string& State, const std::string& Choice)
     ChoiceIt->second();
 }
 
+//  MAIN  //
+
 int main()
 {
     Player.Name = "Player";
+    Player.Level = 1;
+
     Player.Inventory = {
-        {"Bread", {10}},
-        {"Potion", {25}}
+        {"Potion", { {{"Heal", 25}} }},
+        {"Ether",  { {{"Mana", 15}} }},
+        {"Sword",  { {{"DamageBoost", 10}} }}
     };
+
     Player.Attacks = {
         {"Punch", {5}}
     };
