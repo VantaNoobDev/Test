@@ -4,16 +4,41 @@
 #include <string>
 #include <functional>
 
-struct Item
+struct AttackType
+{
+    int Damage;
+};
+
+struct ItemType
 {
     int Heal;
 };
 
-std::unordered_map<std::string, Item> Inventory =
+class PlayerInfo
 {
-    {"Bread", {10}},
-    {"Potion", {25}}
+    public: // Public info.
+
+    std::string Name; // Name of player.
+    int Level; // Level of player.
+    std::unordered_map<std::string, ItemType> Inventory; // The items in the player's inventory.
+    std::unordered_map<std::string, AttackType> Attacks; // Attacks the player will be able to use.
+
+    private: // Private info.
+
 };
+
+class BattleInfo 
+{
+    public:
+    std::string EnemyChosen;
+    std::vector<int> EnemiesOnBattle;
+
+    private:
+    int BattleTime;
+
+};
+
+PlayerInfo Player;
 
 std::unordered_map<std::string, std::vector<std::string>> ChoiceStates =
 {
@@ -44,7 +69,7 @@ void Items()
     std::cout << "Opened inventory.\n";
     std::cout << "Items:\n";
 
-    for (const auto& [Name, ItemData] : Inventory)
+    for (const auto& [Name, ItemData] : Player.Inventory)
     {
         std::cout << "- " << Name << " (heals " << ItemData.Heal << " HP)\n";
     }
@@ -115,6 +140,15 @@ void RunChoice(const std::string& State, const std::string& Choice)
 
 int main()
 {
+    Player.Name = "Player";
+    Player.Inventory = {
+        {"Bread", {10}},
+        {"Potion", {25}}
+    };
+    Player.Attacks = {
+        {"Punch", {5}}
+    };
+
     ChangeChoiceState("Menu");
 
     std::cout << "\n--- Battle Example ---\n";
